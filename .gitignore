@@ -1,0 +1,21 @@
+# Project place file
+/Заря Engine.rbxlx
+
+# Roblox Studio lock files
+/*.rbxlx.lock
+/*.rbxl.lock
+
+sourcemap.json
+
+# Place / model files
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+
+# Wally packages
+/Packages
+/ServerPackages
+
+# Editor
+.vscode/
