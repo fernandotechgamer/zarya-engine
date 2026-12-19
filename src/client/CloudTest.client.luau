@@ -1,14 +1,12 @@
 --!strict
--- starts the volumetric clouds. fly up with the camera to go inside them
+-- starts the volumetric clouds. fly up with freecam (shift+p) to go inside them
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Zarya = require(ReplicatedStorage.Shared.Zarya)
 
 local clouds = Zarya.Sky.CloudRenderer.start({
-	width = 160,
-	height = 90,
-	interlace = 2,
-	workers = 8,
+	width = 128,
+	height = 72,
 	clouds = {
 		coverage = 0.55,
 	},

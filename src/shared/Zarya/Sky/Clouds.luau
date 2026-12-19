@@ -38,10 +38,10 @@ local defaults: Settings = {
 	detailScale = 1 / 220,
 	detailStrength = 0.35,
 	wind = Vector3.new(12, 0, 4),
-	steps = 28,
-	lightSteps = 4,
-	lightStepLength = 60,
-	maxDistance = 9000,
+	steps = 24,
+	lightSteps = 3,
+	lightStepLength = 80,
+	maxDistance = 7000,
 	sunColor = Vector3.new(3, 2.85, 2.6),
 	ambientColor = Vector3.new(0.45, 0.55, 0.7),
 	powder = 0.7,
@@ -83,7 +83,8 @@ local function hg(cosTheta: number, g: number): number
 	return (1 - g2) / ((1 + g2 - 2 * g * cosTheta) ^ 1.5) * (4 * math.pi) * INV_4PI
 end
 
-local function density(cs: Settings, tex: buffer, x: number, y: number, z: number, time: number): number
+-- cheap = fewer octaves and no detail, good enough for the shadow march
+local function density(cs: Settings, tex: buffer, x: number, y: number, z: number, time: number, cheap: boolean?): number
 	local h = (y - cs.bottom) / (cs.top - cs.bottom)
 	if h <= 0 or h >= 1 then
 		return 0
@@ -94,10 +95,13 @@ local function density(cs: Settings, tex: buffer, x: number, y: number, z: numbe
 
 	local wx, wz = x + cs.wind.X * time, z + cs.wind.Z * time
 	local s = cs.scale
-	local base = fbm(tex, wx * s, y * s, wz * s, 3)
+	local base = fbm(tex, wx * s, y * s, wz * s, if cheap then 2 else 3)
 	local d = (base - (1 - cs.coverage)) * shape
 	if d <= 0 then
 		return 0
+	end
+	if cheap then
+		return d * cs.density
 	end
 
 	-- eat away at the edges with small noise
@@ -168,7 +172,7 @@ function Clouds.march(
 			local opticalDepth = 0
 			for i = 1, lightSteps do
 				local lt = lightLength * (i - 0.5)
-				opticalDepth += density(cs, tex, px + sx * lt, py + sy * lt, pz + sz * lt, time) * lightLength
+				opticalDepth += density(cs, tex, px + sx * lt, py + sy * lt, pz + sz * lt, time, true) * lightLength
 			end
 
 			local beer = exp(-opticalDepth)
@@ -188,9 +192,15 @@ function Clouds.march(
 			if transmittance < 0.02 then
 				break
 			end
+			t += stepLength
+		else
+			-- empty air, take a bigger step
+			t += stepLength * 2
 		end
 
-		t += stepLength
+		if t > t1 then
+			break
+		end
 	end
 
 	-- far clouds fade into the haze
