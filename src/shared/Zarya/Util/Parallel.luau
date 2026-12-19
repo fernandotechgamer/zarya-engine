@@ -48,8 +48,9 @@ export type WorkerPool = typeof(setmetatable(
 	WorkerPool
 ))
 
--- template should be disabled, parent has to be somewhere scripts actually run
-function WorkerPool.new(workerTemplate: BaseScript, workerCount: number, parent: Instance): WorkerPool
+-- parent has to be somewhere scripts actually run
+-- setup runs on each actor before it goes live, use it to give workers what they need
+function WorkerPool.new(workerTemplate: BaseScript, workerCount: number, parent: Instance, setup: ((Actor) -> ())?): WorkerPool
 	local folder = Instance.new("Folder")
 	folder.Name = "ZaryaWorkers"
 
@@ -57,6 +58,10 @@ function WorkerPool.new(workerTemplate: BaseScript, workerCount: number, parent:
 	for i = 1, workerCount do
 		local actor = Instance.new("Actor")
 		actor.Name = "Worker" .. i
+
+		if setup then
+			setup(actor)
+		end
 
 		local worker = workerTemplate:Clone()
 		worker.Parent = actor

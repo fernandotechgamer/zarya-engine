@@ -1,6 +1,9 @@
 --!strict
 -- test scene for the baker: floor, wall, a box and one soft point light
+-- OUTDOOR turns on the sun and the sky (masha's idea)
 -- delete once we have a real demo place
+
+local OUTDOOR = true
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Zarya = require(ReplicatedStorage.Shared.Zarya)
@@ -44,7 +47,19 @@ task.wait(1)
 
 local result = Zarya.Lighting.Baker.bake({ floor, wall, box }, scene, {
 	texelsPerStud = 2,
-	sun = false, -- just the bulb so its easy to see
+	sun = OUTDOOR,
+	sunIntensity = 2.5,
+	sky = if OUTDOOR then Zarya.Sky.new() else nil,
+	bounces = 1,
+	bounceSamples = 32,
+	blurRadius = 2,
+	workers = 8,
 })
 
-print(string.format("[Zarya] baked %d pixels in %.2fs", result.pixels, result.seconds))
+print(string.format(
+	"[Zarya] baked %d pixels in %.2fs (direct %.2fs, bounces %.2fs)",
+	result.pixels,
+	result.seconds,
+	result.directSeconds,
+	result.bounceSeconds
+))

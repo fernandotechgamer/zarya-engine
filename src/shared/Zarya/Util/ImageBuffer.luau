@@ -30,6 +30,15 @@ function ImageBuffer.new(width: number, height: number): ImageBuffer
 	}, ImageBuffer)
 end
 
+-- wraps an existing buffer (like one that came back from a worker)
+function ImageBuffer.fromBuffer(width: number, height: number, data: buffer): ImageBuffer
+	return setmetatable({
+		width = width,
+		height = height,
+		data = data,
+	}, ImageBuffer)
+end
+
 -- x and y start at 0
 local function offsetOf(self: ImageBuffer, x: number, y: number): number
 	return (y * self.width + x) * BYTES_PER_PIXEL

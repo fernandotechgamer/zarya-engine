@@ -2,8 +2,6 @@
 -- direct light on one patch: light falloff, spot cones, shadow rays
 -- returns irradiance (light hitting the surface), multiply by albedo after
 
-local LightingService = game:GetService("Lighting")
-
 local Util = script.Parent.Parent.Util
 local Math = require(Util.Math)
 local Sampling = require(Util.Sampling)
@@ -17,6 +15,7 @@ export type Settings = {
 	sun: boolean,
 	sunIntensity: number,
 	sunColor: Vector3,
+	sunDirection: Vector3,
 }
 
 local Direct = {}
@@ -90,7 +89,7 @@ function Direct.shade(position: Vector3, normal: Vector3, lights: { Light }, set
 	end
 
 	if settings.sun then
-		local sunDirection = LightingService:GetSunDirection()
+		local sunDirection = settings.sunDirection
 		local nDotL = normal:Dot(sunDirection)
 		if nDotL > 0 and not workspace:Raycast(origin, sunDirection * SUN_DISTANCE, params) then
 			total += settings.sunColor * (nDotL * settings.sunIntensity)
